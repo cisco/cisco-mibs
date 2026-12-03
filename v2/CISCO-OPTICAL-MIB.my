@@ -4,7 +4,7 @@
 --
 -- June 2015 Aditi Gupta (aditigu)
 --
--- Copyright (c) 2015 by Cisco Systems, Inc.
+-- Copyright (c) 2015, 2026 by Cisco Systems, Inc.
 -- All rights reserved.
 -- *****************************************************************
 
@@ -34,7 +34,7 @@ IMPORTS
         FROM CISCO-SMI;
 
 ciscoOpticalMIB MODULE-IDENTITY
-    LAST-UPDATED    "201605240000Z"
+    LAST-UPDATED    "202611060000Z"
     ORGANIZATION    "Cisco Systems, Inc."
     CONTACT-INFO
             "Cisco Systems
@@ -73,7 +73,19 @@ ciscoOpticalMIB MODULE-IDENTITY
         dB        : decibel
         dBm       : decibel-milliwatt
         ps        : picosecond
-        nm        : nanometer."
+        nm        : nanometer
+        ESNR      : Electrical Signal to Noise Ratio."
+
+    REVISION        "202611060000Z"
+    DESCRIPTION
+        "Added coiOpticalControllerPerLaneESNR."
+
+    REVISION        "202301220000Z"
+    DESCRIPTION
+        "Added
+        1. coiOpticalControllerPerLaneReceiveSignalPower
+        2. coiOpticalControllerPerLaneFrequencyOffset"
+
     REVISION        "201605240000Z"
     DESCRIPTION
         "Added
@@ -586,7 +598,10 @@ CoiOpticalControllerPerLaneEntry ::= SEQUENCE {
         coiOpticalControllerPerLaneSecondOrderPMD             Integer32,
         coiOpticalControllerPerLanePolarizationDependentLoss  Integer32,
         coiOpticalControllerPerLanePolarizationChangeRate     Integer32,
-        coiOpticalControllerPerLanePhaseNoise                 Integer32
+        coiOpticalControllerPerLanePhaseNoise                 Integer32,
+        coiOpticalControllerPerLaneReceiveSignalPower   CoiOpticalPower,
+        coiOpticalControllerPerLaneFrequencyOffset            Integer32,
+        coiOpticalControllerPerLaneESNR                       Integer32
 }
 
 coiOpticalControllerLane OBJECT-TYPE
@@ -697,6 +712,36 @@ coiOpticalControllerPerLanePhaseNoise OBJECT-TYPE
         "This object specifies the Fluctuations in the Phase of a
         Waveform in 1/1000 dB."
     ::= { coiOpticalControllerPerLaneEntry 11 }
+
+coiOpticalControllerPerLaneReceiveSignalPower OBJECT-TYPE
+     SYNTAX          CoiOpticalPower
+     UNITS           "1/100 dBm"
+     MAX-ACCESS      read-only
+     STATUS          current
+     DESCRIPTION
+       "This object is used to configure the Receive Signal power
+        in 1/100 dBm on optical channel interfaces."
+    ::= { coiOpticalControllerPerLaneEntry 12 }
+
+coiOpticalControllerPerLaneFrequencyOffset OBJECT-TYPE
+     SYNTAX         Integer32
+     UNITS           "MHz"
+     MAX-ACCESS      read-only
+     STATUS          current
+     DESCRIPTION
+         "This object is used to configure the Frequency Offset
+          in MHz on optical channel interfaces."
+     ::= { coiOpticalControllerPerLaneEntry 13 }
+
+coiOpticalControllerPerLaneESNR OBJECT-TYPE
+    SYNTAX          Integer32
+    UNITS           "1/100 dB"
+    MAX-ACCESS      read-only
+    STATUS          current
+    DESCRIPTION
+        "This object specifies the Electrical Signal to Noise Ratio in
+        1/100 dB."
+    ::= { coiOpticalControllerPerLaneEntry 14 }
 
 coiOpticalClientInfoTable OBJECT-TYPE
     SYNTAX          SEQUENCE OF CoiOpticalClientInfoEntry
@@ -2323,7 +2368,10 @@ coiOpticalControllerPerLaneGroup OBJECT-GROUP
                   coiOpticalControllerPerLaneSecondOrderPMD,
                   coiOpticalControllerPerLanePolarizationDependentLoss,
                   coiOpticalControllerPerLanePolarizationChangeRate,
-                  coiOpticalControllerPerLanePhaseNoise
+                  coiOpticalControllerPerLanePhaseNoise,
+                  coiOpticalControllerPerLaneReceiveSignalPower,
+                  coiOpticalControllerPerLaneFrequencyOffset,
+                  coiOpticalControllerPerLaneESNR
                }
     STATUS          current
     DESCRIPTION
